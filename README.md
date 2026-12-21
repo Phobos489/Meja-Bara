@@ -1,42 +1,42 @@
 # Meja Bara
 
-Aplikasi web restoran untuk melihat buku menu, reservasi meja, dan memesan makanan.
+A restaurant web app for browsing the menu, reserving tables, and ordering food. The app interface is in Indonesian.
 
-## Fitur
+## Features
 
-- Buku menu interaktif dan meja putar di halaman depan
-- Reservasi meja lewat denah, dengan paket reservasi
-- Pesanan di tempat, lewat reservasi, antar online, atau bawa pulang
-- Paket makanan dan estimasi waktu masak
-- Daftar dan masuk akun
-- Simulasi pembayaran (QRIS, virtual account, e-wallet, kartu, tunai untuk di tempat)
-- Tampilan responsif untuk HP dan desktop
+- Interactive menu book and a rotating table on the home page
+- Table reservation through a floor plan, with reservation packages
+- Dine-in, reservation, online delivery, and takeaway orders
+- Meal packages and estimated cooking time
+- Account registration and login
+- Simulated payment (QRIS, virtual account, e-wallet, card, and cash for dine-in)
+- Responsive layout for mobile and desktop
 
-> Pembayaran hanya simulasi. Tidak ada uang yang ditarik, jadi jangan isi data kartu asli.
+> Payment is a simulation only. No money is charged, so do not enter real card details.
 
-## Teknologi
+## Tech Stack
 
-| Bagian | Teknologi |
+| Part | Technology |
 |---|---|
-| Frontend | React 18, Vite 5, Framer Motion, komponen React Bits |
+| Frontend | React 18, Vite 5, Framer Motion, React Bits components |
 | Backend | Go |
 | Database | MySQL / MariaDB |
 
-## Struktur folder
+## Project Structure
 
 ```
 Meja-Bara/
-├── backend/    # API Go dan file database (meja_bara.sql)
-└── frontend/   # aplikasi React
+├── backend/    # Go API and database file (meja_bara.sql)
+└── frontend/   # React application
 ```
 
-## Cara menjalankan
+## Getting Started
 
-Siapkan Node.js 18 atau lebih baru, Go 1.22 atau lebih baru, dan MySQL/MariaDB (misalnya XAMPP).
+You need Node.js 18 or later, Go 1.22 or later, and MySQL/MariaDB (for example, XAMPP).
 
 ### 1. Database
 
-Buat database bernama `meja_bara`, lalu impor `backend/meja_bara.sql` lewat phpMyAdmin.
+Create a database named `meja_bara`, then import `backend/meja_bara.sql` using phpMyAdmin.
 
 ### 2. Backend
 
@@ -45,23 +45,23 @@ cd backend
 go run .
 ```
 
-Jika user MySQL memakai password, atur dulu variabelnya (PowerShell):
+If your MySQL user has a password, set it first (PowerShell):
 
 ```powershell
-$env:DB_PASS="password_kamu"; go run .
+$env:DB_PASS="your_password"; go run .
 ```
 
-| Variabel | Bawaan | Keterangan |
+| Variable | Default | Description |
 |---|---|---|
-| `DB_USER` | `root` | user database |
-| `DB_PASS` | (kosong) | password database |
-| `DB_ADDR` | `127.0.0.1:3306` | alamat database |
-| `ALAMAT` | `127.0.0.1:8080` | alamat server API |
-| `HTTPS` | (kosong) | isi `1` jika memakai HTTPS |
+| `DB_USER` | `root` | Database user |
+| `DB_PASS` | (empty) | Database password |
+| `DB_ADDR` | `127.0.0.1:3306` | Database address |
+| `ALAMAT` | `127.0.0.1:8080` | API server address |
+| `HTTPS` | (empty) | Set to `1` when using HTTPS |
 
 ### 3. Frontend
 
-Buka terminal baru:
+Open a new terminal:
 
 ```bash
 cd frontend
@@ -69,8 +69,8 @@ npm install
 npm run dev
 ```
 
-Buka `http://localhost:5173`.
+Then open `http://localhost:5173`.
 
-## Pembuat
+## Author
 
 Rio Syamsuri ([@Phobos489](https://github.com/Phobos489))
