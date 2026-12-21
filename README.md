@@ -72,7 +72,7 @@ npm run dev
 Then open `http://localhost:5173`.
 
 ## Version
-Current ersion: 1.0.1
+Current version: 1.0.2
 
 ## Author
 
