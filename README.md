@@ -74,3 +74,6 @@ Then open `http://localhost:5173`.
 ## Author
 
 Rio Syamsuri ([@Phobos489](https://github.com/Phobos489))
+
+## Versi
+Versi saat ini: 1.0.1
