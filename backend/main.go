@@ -466,6 +466,10 @@ func batasi(h http.Handler) http.Handler {
 	hitung, mulai := map[string]int{}, time.Now()
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		ip, _, _ := net.SplitHostPort(r.RemoteAddr)
+		// di Vercel, IP asli pengunjung ada di header ini
+		if f := r.Header.Get("X-Forwarded-For"); os.Getenv("VERCEL") == "1" && f != "" {
+			ip = strings.TrimSpace(strings.Split(f, ",")[0])
+		}
 		mu.Lock()
 		if time.Since(mulai) > time.Minute {
 			hitung, mulai = map[string]int{}, time.Now()
@@ -485,6 +489,7 @@ func main() {
 	c := mysql.NewConfig()
 	c.User, c.Passwd = env("DB_USER", "root"), os.Getenv("DB_PASS")
 	c.Net, c.Addr, c.DBName = "tcp", env("DB_ADDR", "127.0.0.1:3306"), "meja_bara"
+	c.TLSConfig = os.Getenv("DB_TLS") // "true" untuk database di cloud
 	var err error
 	if db, err = sql.Open("mysql", c.FormatDSN()); err != nil {
 		log.Fatal(err)
@@ -507,7 +512,11 @@ func main() {
 	mux.HandleFunc("POST /api/pesanan/{kode}/{aksi}", ubah)
 	mux.HandleFunc("POST /api/tagihan/{kode}/{aksi}", bayar)
 
-	s := &http.Server{Addr: env("ALAMAT", "127.0.0.1:8080"), Handler: batasi(mux), ReadTimeout: 10 * time.Second, WriteTimeout: 15 * time.Second, IdleTimeout: time.Minute}
+	alamat := env("ALAMAT", "127.0.0.1:8080")
+	if port := os.Getenv("PORT"); port != "" { // diisi oleh hosting
+		alamat = ":" + port
+	}
+	s := &http.Server{Addr: alamat, Handler: batasi(mux), ReadTimeout: 10 * time.Second, WriteTimeout: 15 * time.Second, IdleTimeout: time.Minute}
 	log.Println("Server berjalan di", s.Addr)
 	log.Fatal(s.ListenAndServe())
 }
