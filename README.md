@@ -71,10 +71,6 @@ npm run dev
 
 Then open `http://localhost:5173`.
 
-## Version
-
-Current version: 1.1.1
-
 ## Author
 
 Rio Syamsuri ([@Phobos489](https://github.com/Phobos489))
