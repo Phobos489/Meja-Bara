@@ -1,27 +1,79 @@
-# Meja Bara
+# Meja Bara: Frontend
 
-1. Import the tables (the `meja_bara` database must already exist): `mysql -u root -p < backend/skema.sql`
-2. Run the backend: `cd backend && go mod tidy && DB_USER=root DB_PASS=password go run .`
-   (PowerShell: `$env:DB_PASS="password"; go run .`)
-3. Run the frontend: `npm install && npm run dev`
+The web interface of Meja Bara, a restaurant app for browsing the menu, reserving tables, and ordering food. Built with React 18, Vite 5, and Framer Motion, with a few components from [React Bits](https://reactbits.dev). The interface text is in Indonesian.
 
-Production: use a dedicated MySQL user (SELECT, INSERT, and UPDATE only), HTTPS via a reverse proxy, and a real payment gateway with signed webhooks.
+The frontend does not work on its own. The menu, packages, tables, and prices are loaded from the Go backend, so the backend and the database must be running first. See the [main README](../README.md) for the database and backend setup.
 
-## Account update
+## Requirements
 
-Run `backend/migrasi.sql` once, then `go mod tidy && go run .`
+- Node.js 18 or later
+- The backend running at `http://127.0.0.1:8080` (the default `ALAMAT` value)
 
-## Add-on orders, 10-second edit window, cooking estimate
+## Run in development
 
-Run `backend/migrasi_pesanan.sql` once on an existing database (a fresh import via `meja_bara.sql` already includes it), then restart the backend.
-- Customers who have already placed an order can add more orders at any time (for dine-in, they are automatically attached to the same table for 2 hours).
-- Order items can only be reduced, removed, or cancelled within 10 seconds of payment. After that, the order is locked.
-- Cooking estimate per order: the longest-cooking dish + 1 minute for every 2 additional portions. The cooking time of each menu item is stored in the `menu.menit_masak` column.
+```bash
+cd frontend
+npm install
+npm run dev
+```
 
-## Cooking schedule, takeaway, cash
+Then open `http://localhost:5173`.
 
-Run `backend/migrasi_tunai.sql` once on an existing database, then **restart the Go backend** (`go run .`). Without a restart, the cooking schedule is not sent to the browser and the cooking estimate appears too early.
-- Reservations: food is only cooked when the reservation date and time arrive; before that, there is no cooking estimate.
-- Takeaway: the pickup time is typed in (e.g. 19.30) and must be at least 1 hour after the time of ordering. Food is cooked shortly before the pickup time.
-- Online delivery: once all dishes are cooked, the status changes to "Pesanan dikirim" (order shipped).
-- Dine-in: cash payment is available (pay at the cashier).
+Requests to `/api` are forwarded to `http://127.0.0.1:8080` by the proxy in `vite.config.js`. If the backend is not running, the page shows "Gagal memuat", because the catalog is fetched from `/api/katalog` before the app is rendered.
+
+## Scripts
+
+| Command | Description |
+|---|---|
+| `npm run dev` | Start the development server |
+| `npm run build` | Build the app into `dist/` |
+| `npm run preview` | Preview the production build locally |
+
+## Production build
+
+`dist/` contains static files only. The app calls the API with the relative path `/api` and uses a login cookie, so serve `dist/` and the backend from the same address, for example with a reverse proxy that forwards `/api` to the Go server. When the site uses HTTPS, set `HTTPS=1` for the backend.
+
+## Project structure
+
+```
+frontend/
+├── public/          # Favicon and app icons
+├── src/
+│   ├── img/         # Dish images (.webp), named after the menu code
+│   ├── reactbits/   # React Bits components (RotatingText, CircularText, ScrollVelocity, Magnet)
+│   ├── main.jsx     # Loads the catalog, then renders the app
+│   ├── data.js      # API helper, catalog data, price format, cooking estimate
+│   ├── App.jsx      # Page order and shared state (cart, packages, account, reservation)
+│   ├── Nav.jsx      # Navigation bar
+│   ├── Hero.jsx     # Home section with the rotating table
+│   ├── Buku.jsx     # Menu book (desktop)
+│   ├── BukuHp.jsx   # Menu book (mobile)
+│   ├── Paket.jsx    # Meal and reservation packages
+│   ├── Susun.jsx    # Build your table, bill, and the four order types
+│   ├── Reservasi.jsx    # Reservation form
+│   ├── PilihMeja.jsx    # Table picker on the floor plan
+│   ├── Pembayaran.jsx   # Simulated payment
+│   ├── Akun.jsx         # Register, login, and account panel
+│   ├── KartuPesanan.jsx # Order card with its status and actions
+│   ├── Footer.jsx
+│   └── style.css
+├── gambar.py        # Script that draws the dish images
+├── index.html
+└── vite.config.js
+```
+
+## Dish images
+
+The images in `src/img` are illustrations drawn by `gambar.py`, not photos. To regenerate them (this overwrites the existing files):
+
+```bash
+pip install pillow
+python gambar.py
+```
+
+Run it from the `frontend` folder. Each image is named after a menu `kode` (`nasi`, `sate`, `rendang`, `soto`, `mie`, `gado`, `cendol`, `jeruk`). To add a new dish, put an image with that dish's code as its name in `src/img`.
+
+## Notes
+
+- Payment is a simulation. No money is charged.
+- Fonts (Anton and DM Sans) are installed through `@fontsource`, so no internet connection is needed to load them.
